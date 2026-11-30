@@ -111,6 +111,17 @@ class TestSetSpanAttributes:
         set_span_attributes(span, {"a": 1, "b": None})
         assert span.attributes == {"a": 1}
 
+    def test_skips_an_ended_span_without_the_sdk_warning(self, caplog):
+        from opentelemetry.sdk.trace import TracerProvider
+
+        span = TracerProvider().get_tracer("t").start_span("root")
+        set_span_attributes(span, {"a": 1})
+        span.end()
+        with caplog.at_level("WARNING"):
+            set_span_attributes(span, {"b": 2})
+        assert "ended span" not in caplog.text
+        assert dict(span.attributes) == {"a": 1}
+
     def test_never_raises_when_set_attribute_does(self):
         span = MagicMock()
         span.set_attribute.side_effect = RuntimeError("boom")

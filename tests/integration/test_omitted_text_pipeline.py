@@ -213,6 +213,8 @@ def test_no_command_path_url_or_error_text_reaches_a_backend_or_the_store(
     _assert_content_free(out)
     # The startup log names what is switched off, so it is never a silent setting.
     assert "not recorded: tool commands, tool targets, error messages" in caplog.text
+    # content_capture=off is a chosen setting, not a fault: logged at INFO, never WARNING.
+    assert "content_capture=off" not in caplog.text
 
 
 def test_the_backend_exporter_omits_on_its_own_when_the_live_store_is_off(tmp_path, monkeypatch):

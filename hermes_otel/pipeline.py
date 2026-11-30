@@ -882,7 +882,7 @@ def build_pipeline(
 
     mode = content_mode(config)
     if mode == "off":
-        logger.warning(
+        logger.info(
             "[hermes-otel] ⚠ content_capture=off — prompts, tool I/O and responses are not recorded"
         )
     elif mode == "full":

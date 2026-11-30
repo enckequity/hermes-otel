@@ -74,11 +74,15 @@ def _fail_open(fn):
 def set_span_attributes(span: Any, attributes: Dict[str, Any]) -> None:
     """Set the non-None *attributes* on a live span; never raises.
 
-    A no-op for ``None`` and for span objects without the OTel API
-    (``INVALID_SPAN`` stand-ins, LangSmith runs); a value the SDK rejects is
-    skipped on its own, the rest still land.
+    A no-op for ``None``, for span objects without the OTel API
+    (``INVALID_SPAN`` stand-ins, LangSmith runs) and for spans that already
+    ended (a transform hook can fire after ``on_session_end`` closed the root;
+    the SDK would log "Setting attribute on ended span" for each key). A value
+    the SDK rejects is skipped on its own, the rest still land.
     """
     if span is None or not hasattr(span, "set_attribute"):
+        return
+    if hasattr(span, "is_recording") and not span.is_recording():
         return
     for key, value in attributes.items():
         if value is None:
