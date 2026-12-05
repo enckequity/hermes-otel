@@ -900,7 +900,8 @@ def build_pipeline(
         if not captured
     ]
     if left_out:
-        logger.warning("[hermes-otel] ⚠ not recorded: %s", ", ".join(left_out))
+        # A chosen privacy setting, not a fault: INFO, like the content_capture=off notice above.
+        logger.info("[hermes-otel] ⚠ not recorded: %s", ", ".join(left_out))
     if len(pipeline.span_processors) > 1:
         logger.info(
             f"[hermes-otel] ✓ Multi-backend fan-out active "

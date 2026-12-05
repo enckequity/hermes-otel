@@ -207,14 +207,16 @@ def _dump(out) -> dict:
 def test_no_command_path_url_or_error_text_reaches_a_backend_or_the_store(
     tmp_path, monkeypatch, caplog
 ):
-    with caplog.at_level("WARNING", logger="hermes_otel"):
+    with caplog.at_level("INFO", logger="hermes_otel"):
         out = _run_turn(tmp_path, monkeypatch, content_capture="off", **STRICT)
     assert out["spans"] and out["logs"] and out["store_spans"] and out["store_logs"]
     _assert_content_free(out)
     # The startup log names what is switched off, so it is never a silent setting.
     assert "not recorded: tool commands, tool targets, error messages" in caplog.text
+    # A chosen setting, not a fault: INFO, never WARNING (#6209).
+    assert not [r for r in caplog.records if "not recorded:" in r.getMessage() and r.levelname == "WARNING"]
     # content_capture=off is a chosen setting, not a fault: logged at INFO, never WARNING.
-    assert "content_capture=off" not in caplog.text
+    assert not [r for r in caplog.records if "content_capture=off" in r.getMessage() and r.levelname == "WARNING"]
 
 
 def test_the_backend_exporter_omits_on_its_own_when_the_live_store_is_off(tmp_path, monkeypatch):
